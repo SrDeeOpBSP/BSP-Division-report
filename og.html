@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+.<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -466,6 +466,31 @@
                         <input type="text" class="modern-input" value="NIL" readonly>
                     </div>
                 </div> 
+          <!-- 1 & 2: FSD ACTIVE, ROUTE & VOLUME AMBUSH -->
+                <div>
+                    <label class="modern-label">FSD IS ACTIVE,THE ROUTE IS CORRECTLY SET, AND THE VOLUME IS NEITHER MUTED NOR SET TO THE MINIMUM LEVEL.</label>
+                    <input type="number" id="fsdActiveVolCount" data-name="FSD IS ACTIVE,THE ROUTE IS CORRECTLY SET, AND THE VOLUME IS NEITHER MUTED NOR SET TO THE MINIMUM LEVEL." value="0" min="0" class="modern-input req-ab" oninput="generateFsdActiveVolTableGrid()">
+                </div>
+
+                <div class="lg:col-span-3 overflow-x-auto mt-2">
+                    <label class="modern-label font-bold text-slate-700">DETAILS OF ABOVE AMBUSH (FSD ACTIVE, ROUTE & VOLUME)</label>
+                    <div id="fsdActiveVolTableRowsContainer" class="min-w-full bg-white rounded-lg border border-slate-200 p-2">
+                        <input type="text" class="modern-input" value="NIL" readonly>
+                    </div>
+                </div>
+
+                <!-- 3 & 4: FSD SOFTWARE VERSION AND UPDATE STATUS -->
+                <div>
+                    <label class="modern-label">FSD SOFTWARE VERSION AND UPDATE STATUS</label>
+                    <input type="number" id="fsdVersionCount" data-name="FSD SOFTWARE VERSION AND UPDATE STATUS" value="0" min="0" class="modern-input req-ab" oninput="generateFsdVersionTableGrid()">
+                </div>
+
+                <div class="lg:col-span-3 overflow-x-auto mt-2">
+                    <label class="modern-label font-bold text-slate-700">DETAILS OF ABOVE AMBUSH (FSD SOFTWARE VERSION & STATUS)</label>
+                    <div id="fsdVersionTableRowsContainer" class="min-w-full bg-white rounded-lg border border-slate-200 p-2">
+                        <input type="text" class="modern-input" value="NIL" readonly>
+                    </div>
+                </div>
 
                 <div>
                     <label class="modern-label">SHUNTING AMBUSH (NO OF TRAINS)</label>
@@ -1217,7 +1242,161 @@
 
         return parsedStatements.length > 0 ? parsedStatements.join('\n') : "NIL";
     }
+// Generate Table 1: FSD Active, Route & Volume Ambush
+    function generateFsdActiveVolTableGrid() {
+        const countVal = parseInt(document.getElementById('fsdActiveVolCount').value) || 0;
+        const container = document.getElementById('fsdActiveVolTableRowsContainer');
+        container.innerHTML = '';
 
+        if (countVal <= 0) {
+            container.innerHTML = `<input type="text" class="modern-input" value="NIL" readonly>`;
+            return;
+        }
+
+        let tableMarkup = `
+            <table class="w-full text-left border-collapse border border-slate-200 mt-2 text-xs">
+                <thead>
+                    <tr class="bg-slate-100 font-bold text-slate-700">
+                        <th class="border border-slate-200 p-2 text-center w-10">Sr.No</th>
+                        <th class="border border-slate-200 p-2">FSD Number</th>
+                        <th class="border border-slate-200 p-2">LP ID</th>
+                        <th class="border border-slate-200 p-2">ALP ID</th>
+                        <th class="border border-slate-200 p-2">Name of Train</th>
+                        <th class="border border-slate-200 p-2">Ambush Station/Section</th>
+                        <th class="border border-slate-200 p-2">Abnormality detail</th>
+                    </tr>
+                </thead>
+                <tbody>
+        `;
+
+        for (let i = 1; i <= countVal; i++) {
+            tableMarkup += `
+                <tr class="fsd-active-vol-row">
+                    <td class="border border-slate-200 p-2 text-center font-bold text-slate-500">${i}</td>
+                    <td class="border border-slate-200 p-1">
+                        <input type="text" class="modern-input p-1.5 font-mono uppercase font-bold fav-fsd-no" placeholder="e.g. FSD-12" required>
+                    </td>
+                    <td class="border border-slate-200 p-1">
+                        <input type="text" class="modern-input p-1.5 font-mono uppercase font-bold fav-lp-id" placeholder="e.g. BSP1234" required oninput="sanitizeAlphanumericNoSpace(this)">
+                    </td>
+                    <td class="border border-slate-200 p-1">
+                        <input type="text" class="modern-input p-1.5 font-mono uppercase font-bold fav-alp-id" placeholder="e.g. BSP5678" required oninput="sanitizeAlphanumericNoSpace(this)">
+                    </td>
+                    <td class="border border-slate-200 p-1">
+                        <input type="text" class="modern-input p-1.5 font-semibold fav-train-name" placeholder="Train Name/No." required>
+                    </td>
+                    <td class="border border-slate-200 p-1">
+                        <input type="text" class="modern-input p-1.5 font-semibold fav-station-sec" placeholder="Station/Section" required>
+                    </td>
+                    <td class="border border-slate-200 p-1">
+                        <input type="text" class="modern-input p-1.5 fav-abn-detail" placeholder="Describe issue" required>
+                    </td>
+                </tr>
+            `;
+        }
+
+        tableMarkup += `</tbody></table>`;
+        container.innerHTML = tableMarkup;
+    }
+
+    function getFsdActiveVolTableDetailString() {
+        const rows = document.querySelectorAll('.fsd-active-vol-row');
+        if (!rows || rows.length === 0) return "NIL";
+
+        let parsedStatements = [];
+        rows.forEach((row, index) => {
+            const fsdNo = row.querySelector('.fav-fsd-no').value.trim();
+            const lpId = row.querySelector('.fav-lp-id').value.trim();
+            const alpId = row.querySelector('.fav-alp-id').value.trim();
+            const trainName = row.querySelector('.fav-train-name').value.trim();
+            const stationSec = row.querySelector('.fav-station-sec').value.trim();
+            const abnDetail = row.querySelector('.fav-abn-detail').value.trim();
+
+            if (fsdNo || lpId || alpId || trainName || stationSec || abnDetail) {
+                parsedStatements.push(`${index + 1}. FSD No: ${fsdNo}, LP ID: ${lpId}, ALP ID: ${alpId}, Train: ${trainName}, Station/Section: ${stationSec}, Abnormality: ${abnDetail}`);
+            }
+        });
+
+        return parsedStatements.length > 0 ? parsedStatements.join('\n') : "NIL";
+    }
+
+    // Generate Table 2: FSD Software Version and Update Status
+    function generateFsdVersionTableGrid() {
+        const countVal = parseInt(document.getElementById('fsdVersionCount').value) || 0;
+        const container = document.getElementById('fsdVersionTableRowsContainer');
+        container.innerHTML = '';
+
+        if (countVal <= 0) {
+            container.innerHTML = `<input type="text" class="modern-input" value="NIL" readonly>`;
+            return;
+        }
+
+        let tableMarkup = `
+            <table class="w-full text-left border-collapse border border-slate-200 mt-2 text-xs">
+                <thead>
+                    <tr class="bg-slate-100 font-bold text-slate-700">
+                        <th class="border border-slate-200 p-2 text-center w-10">Sr.No</th>
+                        <th class="border border-slate-200 p-2">FSD Number</th>
+                        <th class="border border-slate-200 p-2">Version No</th>
+                        <th class="border border-slate-200 p-2">ALP ID</th>
+                        <th class="border border-slate-200 p-2">Name of Train</th>
+                        <th class="border border-slate-200 p-2">Ambush Station/Section</th>
+                        <th class="border border-slate-200 p-2">Abnormality Detail</th>
+                    </tr>
+                </thead>
+                <tbody>
+        `;
+
+        for (let i = 1; i <= countVal; i++) {
+            tableMarkup += `
+                <tr class="fsd-version-row">
+                    <td class="border border-slate-200 p-2 text-center font-bold text-slate-500">${i}</td>
+                    <td class="border border-slate-200 p-1">
+                        <input type="text" class="modern-input p-1.5 font-mono uppercase font-bold fv-fsd-no" placeholder="e.g. FSD-12" required>
+                    </td>
+                    <td class="border border-slate-200 p-1">
+                        <input type="text" class="modern-input p-1.5 font-mono font-bold fv-version-no" placeholder="e.g. v2.4" required>
+                    </td>
+                    <td class="border border-slate-200 p-1">
+                        <input type="text" class="modern-input p-1.5 font-mono uppercase font-bold fv-alp-id" placeholder="e.g. BSP5678" required oninput="sanitizeAlphanumericNoSpace(this)">
+                    </td>
+                    <td class="border border-slate-200 p-1">
+                        <input type="text" class="modern-input p-1.5 font-semibold fv-train-name" placeholder="Train Name/No." required>
+                    </td>
+                    <td class="border border-slate-200 p-1">
+                        <input type="text" class="modern-input p-1.5 font-semibold fv-station-sec" placeholder="Station/Section" required>
+                    </td>
+                    <td class="border border-slate-200 p-1">
+                        <input type="text" class="modern-input p-1.5 fv-abn-detail" placeholder="Describe issue" required>
+                    </td>
+                </tr>
+            `;
+        }
+
+        tableMarkup += `</tbody></table>`;
+        container.innerHTML = tableMarkup;
+    }
+
+    function getFsdVersionTableDetailString() {
+        const rows = document.querySelectorAll('.fsd-version-row');
+        if (!rows || rows.length === 0) return "NIL";
+
+        let parsedStatements = [];
+        rows.forEach((row, index) => {
+            const fsdNo = row.querySelector('.fv-fsd-no').value.trim();
+            const versionNo = row.querySelector('.fv-version-no').value.trim();
+            const alpId = row.querySelector('.fv-alp-id').value.trim();
+            const trainName = row.querySelector('.fv-train-name').value.trim();
+            const stationSec = row.querySelector('.fv-station-sec').value.trim();
+            const abnDetail = row.querySelector('.fv-abn-detail').value.trim();
+
+            if (fsdNo || versionNo || alpId || trainName || stationSec || abnDetail) {
+                parsedStatements.push(`${index + 1}. FSD No: ${fsdNo}, Version No: ${versionNo}, ALP ID: ${alpId}, Train: ${trainName}, Station/Section: ${stationSec}, Abnormality: ${abnDetail}`);
+            }
+        });
+
+        return parsedStatements.length > 0 ? parsedStatements.join('\n') : "NIL";
+    }
     // Generate Mobile Ambush Grid Table with Separate Name of Train and Name of Station
     function generateMobileAmbushTableGrid() {
         const countVal = parseInt(document.getElementById('crewMobileCount').value) || 0;
@@ -1860,9 +2039,9 @@ async function processUnifiedSubmit() {
             fd.append("CLI LOBBY", c_cli_hq); 
             fd.append("DATE", c_date);
             
-            document.querySelectorAll('#sec_ab [data-name]').forEach(el => {
+document.querySelectorAll('#sec_ab [data-name]').forEach(el => {
                 const headerName = el.getAttribute('data-name');
-                fd.append(headerName, el.value);
+                fd.append(headerName, el.value ?? "");
 
                 if (ABN_DETAIL_CONTAINERS[headerName]) {
                     const containerId = ABN_DETAIL_CONTAINERS[headerName];
@@ -1872,9 +2051,15 @@ async function processUnifiedSubmit() {
                 }
             });
 
-            // Grid Details Mapping
+            // Grid Details Mapping (Loop ke baad rakhein taaki overwrite na ho)
             const combinedFsdString = getFsdTableDetailString();
-            fd.append("ABNORMALITIES DETAIL ON FSD ROUTE SETTING AMBUSH", combinedFsdString);
+            fd.append("ABNORMALITIES DETAIL ON FSD ROUTE SETTING AMBUSH", combinedFsdString || "NIL");
+
+            const combinedFsdActiveVolString = getFsdActiveVolTableDetailString();
+            fd.append("DETAILS OF FSD ACTIVE, ROUTE & VOLUME AMBUSH", combinedFsdActiveVolString || "NIL");
+
+            const combinedFsdVersionString = getFsdVersionTableDetailString();
+            fd.append("DETAILS OF FSD SOFTWARE VERSION AND UPDATE STATUS", combinedFsdVersionString || "NIL");
 
             const combinedMobileString = getMobileAmbushTableDetailString();
             fd.append("ABNORMALITIES DETAIL ON CREW MOBILE AMBUSH", combinedMobileString);
